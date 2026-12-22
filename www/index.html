@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Rota &amp; Cobrança Rápida</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-brand">
+        <div class="logo-badge">R$</div>
+        <div>
+          <h1>Rota &amp; Cobrança</h1>
+          <p id="header-date">Carregando...</p>
+        </div>
+      </div>
+      <div class="topbar-pill" id="today-mini-total">Hoje: R$ 0,00</div>
+    </header>
+
+    <main class="content">
+      <section id="tab-calc" class="tab-panel active">
+        <div class="total-card">
+          <div class="total-header">
+            <span>TOTAL ESTIMADO</span>
+            <span class="trip-badge" id="summary-trip-badge">Somente Ida</span>
+          </div>
+          <div class="total-value" id="res-total">R$ 0,00</div>
+          <div class="total-meta">
+            <div>
+              <small>Distância cobrada</small>
+              <strong id="res-km-total">0,0 km</strong>
+            </div>
+            <div>
+              <small>Tempo total</small>
+              <strong id="res-time-total">0 min</strong>
+            </div>
+            <div>
+              <small>Saída → Retorno</small>
+              <strong id="res-schedule">--:-- → --:--</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">1. Rota e Deslocamento</h2>
+
+          <div class="field">
+            <label for="inp-client">Cliente / Destino (opcional)</label>
+            <input type="text" id="inp-client" placeholder="Ex: Centro → Aeroporto / João Silva" />
+          </div>
+
+          <div class="segmented" role="group" aria-label="Tipo de trajeto">
+            <button type="button" class="seg-btn active" data-trip="oneway" id="btn-oneway">Somente Ida</button>
+            <button type="button" class="seg-btn" data-trip="roundtrip" id="btn-roundtrip">Ida e Volta</button>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="inp-km">Distância da ida (km)</label>
+              <input type="number" id="inp-km" inputmode="decimal" step="0.1" min="0" value="5" />
+            </div>
+            <div class="field">
+              <label for="inp-speed">Velocidade média (km/h)</label>
+              <input type="number" id="inp-speed" inputmode="numeric" step="1" min="5" value="35" />
+            </div>
+          </div>
+
+          <div class="quick-chips">
+            <button type="button" class="chip" data-add-km="2">+2 km</button>
+            <button type="button" class="chip" data-add-km="5">+5 km</button>
+            <button type="button" class="chip" data-add-km="10">+10 km</button>
+            <button type="button" class="chip" data-add-km="20">+20 km</button>
+            <button type="button" class="chip chip-muted" id="btn-zero-km">Zerar</button>
+          </div>
+
+          <div class="speed-chips">
+            <span class="mini-label">Trânsito:</span>
+            <button type="button" class="chip-sm" data-set-speed="25">Lento (25)</button>
+            <button type="button" class="chip-sm" data-set-speed="35">Urbano (35)</button>
+            <button type="button" class="chip-sm" data-set-speed="55">Rápido (55)</button>
+            <button type="button" class="chip-sm" data-set-speed="80">Rodovia (80)</button>
+          </div>
+
+          <div class="grid-2 mt-10">
+            <div class="field">
+              <label for="inp-departure">Hora de saída</label>
+              <div class="input-with-btn">
+                <input type="time" id="inp-departure" />
+                <button type="button" class="btn-inline" id="btn-now">Agora</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="inp-manual-min">Tempo manual ida (min)</label>
+              <input type="number" id="inp-manual-min" inputmode="numeric" min="0" placeholder="Auto (km/vel)" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title-row">
+            <h2 class="card-title">2. Hora Parada / Espera</h2>
+            <span class="hint-pill" id="wait-rate-pill">R$ 30,00/h</span>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="inp-wait-min">Tempo parado (min)</label>
+              <input type="number" id="inp-wait-min" inputmode="numeric" min="0" step="1" value="0" />
+            </div>
+            <div class="field">
+              <label>Cronômetro de espera</label>
+              <div class="timer-box">
+                <span id="timer-display">00:00:00</span>
+                <div class="timer-actions">
+                  <button type="button" class="btn-timer start" id="btn-timer-toggle">▶</button>
+                  <button type="button" class="btn-timer apply" id="btn-timer-apply" title="Usar minutos no cálculo">✓</button>
+                  <button type="button" class="btn-timer reset" id="btn-timer-reset" title="Zerar">↺</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="quick-chips">
+            <button type="button" class="chip" data-add-wait="10">+10 min</button>
+            <button type="button" class="chip" data-add-wait="15">+15 min</button>
+            <button type="button" class="chip" data-add-wait="30">+30 min</button>
+            <button type="button" class="chip" data-add-wait="60">+1 hora</button>
+            <button type="button" class="chip chip-muted" id="btn-zero-wait">Zerar</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">3. Saída, Adicionais e Desconto</h2>
+          <div class="grid-3">
+            <div class="field">
+              <label for="inp-extra">Pedágio / Extra (R$)</label>
+              <input type="number" id="inp-extra" inputmode="decimal" step="0.5" min="0" value="0" />
+            </div>
+            <div class="field">
+              <label for="inp-discount">Desconto (R$)</label>
+              <input type="number" id="inp-discount" inputmode="decimal" step="0.5" min="0" value="0" />
+            </div>
+            <div class="field">
+              <label for="inp-status">Status</label>
+              <select id="inp-status">
+                <option value="Pago">Pago</option>
+                <option value="Pendente">Pendente</option>
+                <option value="Orçamento">Orçamento</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="toggle-row">
+            <input type="checkbox" id="chk-charge-dispatch" checked />
+            <span>Incluir taxa fixa de saída (<strong id="lbl-dispatch-val">R$ 0,00</strong>)</span>
+          </label>
+        </div>
+
+        <div class="card breakdown-card">
+          <h2 class="card-title">Detalhamento do Cálculo</h2>
+          <ul class="breakdown-list" id="breakdown-list"></ul>
+        </div>
+
+        <div class="action-bar">
+          <button type="button" class="btn btn-primary" id="btn-save-history">Salvar no Histórico</button>
+          <div class="action-row-2">
+            <button type="button" class="btn btn-whatsapp" id="btn-whatsapp">WhatsApp</button>
+            <button type="button" class="btn btn-secondary" id="btn-copy">Copiar</button>
+            <button type="button" class="btn btn-ghost" id="btn-clear">Limpar</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-history" class="tab-panel">
+        <div class="card">
+          <div class="history-date-row">
+            <div>
+              <h2 class="card-title">Histórico do Dia</h2>
+              <p class="subtitle">Toque no status para alternar Pago / Pendente</p>
+            </div>
+            <input type="date" id="inp-history-date" class="date-picker" />
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-box accent">
+              <small>Total do Dia</small>
+              <strong id="stat-total">R$ 0,00</strong>
+            </div>
+            <div class="stat-box">
+              <small>Corridas</small>
+              <strong id="stat-count">0</strong>
+            </div>
+            <div class="stat-box">
+              <small>KM Rodados</small>
+              <strong id="stat-km">0 km</strong>
+            </div>
+            <div class="stat-box">
+              <small>Hora Parada</small>
+              <strong id="stat-wait">0 min</strong>
+            </div>
+          </div>
+
+          <div class="action-row-2 mt-10">
+            <button type="button" class="btn btn-secondary" id="btn-copy-day">Copiar Fechamento</button>
+            <button type="button" class="btn btn-ghost" id="btn-export-csv">Exportar CSV</button>
+          </div>
+        </div>
+
+        <div id="history-list" class="history-list"></div>
+      </section>
+
+      <section id="tab-settings" class="tab-panel">
+        <div class="card">
+          <h2 class="card-title">Perfis Rápidos de Tarifa</h2>
+          <p class="subtitle">Aplique uma tabela pronta e personalize como quiser:</p>
+          <div class="preset-grid">
+            <button type="button" class="preset-btn" data-preset="motoboy">
+              <strong>Motoboy</strong>
+              <span>Mín R$ 12 • R$ 2,00/km</span>
+            </button>
+            <button type="button" class="preset-btn" data-preset="carro">
+              <strong>Motorista</strong>
+              <span>Mín R$ 18 • R$ 2,80/km</span>
+            </button>
+            <button type="button" class="preset-btn" data-preset="frete">
+              <strong>Frete / Van</strong>
+              <span>Mín R$ 60 • R$ 4,50/km</span>
+            </button>
+            <button type="button" class="preset-btn" data-preset="tecnico">
+              <strong>Técnico</strong>
+              <span>Mín R$ 50 • R$ 3,00/km</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Regras de Cobrança</h2>
+          <div class="grid-2">
+            <div class="field">
+              <label for="cfg-min-fee">Taxa mínima (R$)</label>
+              <input type="number" id="cfg-min-fee" inputmode="decimal" step="0.5" min="0" />
+            </div>
+            <div class="field">
+              <label for="cfg-free-km">KM inclusos na mínima</label>
+              <input type="number" id="cfg-free-km" inputmode="decimal" step="0.5" min="0" />
+            </div>
+            <div class="field">
+              <label for="cfg-km-rate">Valor KM extra (R$/km)</label>
+              <input type="number" id="cfg-km-rate" inputmode="decimal" step="0.1" min="0" />
+            </div>
+            <div class="field">
+              <label for="cfg-return-pct">% cobrado no retorno</label>
+              <input type="number" id="cfg-return-pct" inputmode="numeric" step="5" min="0" max="100" />
+            </div>
+            <div class="field">
+              <label for="cfg-wait-hour">Hora parada (R$/hora)</label>
+              <input type="number" id="cfg-wait-hour" inputmode="decimal" step="1" min="0" />
+            </div>
+            <div class="field">
+              <label for="cfg-wait-free">Tolerância espera (min)</label>
+              <input type="number" id="cfg-wait-free" inputmode="numeric" step="1" min="0" />
+            </div>
+            <div class="field">
+              <label for="cfg-dispatch">Taxa fixa de saída (R$)</label>
+              <input type="number" id="cfg-dispatch" inputmode="decimal" step="0.5" min="0" />
+            </div>
+            <div class="field">
+              <label for="cfg-default-speed">Velocidade padrão (km/h)</label>
+              <input type="number" id="cfg-default-speed" inputmode="numeric" step="1" min="5" />
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary mt-12" id="btn-save-settings">Salvar Tarifas</button>
+        </div>
+
+        <div class="card danger-card">
+          <h2 class="card-title">Dados Salvos no Aparelho</h2>
+          <p class="subtitle">Todos os cálculos e histórico ficam salvos offline no celular.</p>
+          <button type="button" class="btn btn-danger mt-10" id="btn-wipe-history">Apagar Todo o Histórico</button>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Navegação principal">
+      <button type="button" class="nav-btn active" data-tab="tab-calc">
+        <span class="nav-icon">🧮</span>
+        <span>Calcular</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="tab-history">
+        <span class="nav-icon">📋</span>
+        <span>Histórico</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="tab-settings">
+        <span class="nav-icon">⚙️</span>
+        <span>Tarifas</span>
+      </button>
+    </nav>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
