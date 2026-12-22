@@ -1,0 +1,8 @@
+{
+  "appId": "com.cobrancarapida.calculadorarota",
+  "appName": "Rota & Cobrança",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": true
+  }
+}
